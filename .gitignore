@@ -1,0 +1,6 @@
+# ignore bin directory, which holds .pdb/.exe files. build scripts will automatically 
+# create the directory if it's missing, so .gitignoring the entire thing
+bin
+
+# my local todo file
+TODO.txt
