@@ -42,6 +42,7 @@ Steps to set up `clang-cl` on Windows:
 From Command Prompt:
 
 ```scripts\build <program_name>```
+
 ```scripts\build_debug <program_name>```
 
 This will build any program in the `code/` folder. Substitute <program_name> with the name of the .c file in `code/` folder, minus the .c extension.
