@@ -23,6 +23,12 @@ if(!(condition)) \
 	__builtin_trap(); \
 }
 
+#ifdef AOC_DEBUG_BUILD
+#define debug_assert(condition)	assert(condition)
+#else
+#define debug_assert(condition)
+#endif
+
 
 /* Jeff Roberts/Sean Barrett implemented *printf functions for RAD game tools. I am using it here under the public domain license 
    https://github.com/nothings/stb_sprintf 
@@ -71,13 +77,17 @@ void log_console(i32 text_attribute, const char *message, ...)
 
 #ifdef AOC_DEBUG_BUILD /* check for debug build */
 #define log_trace(message, ...) \
+{ \
 	log_console(LOG_WHITE, "[TRACE]: "); \
 	log_console(LOG_WHITE, message, ##__VA_ARGS__); \
-	log_console(0, "\n");
+	log_console(0, "\n"); \
+}
 #define log_debug(message, ...) \
+{ \
 	log_console(LOG_BLUE, "[DEBUG]: "); \
 	log_console(LOG_WHITE, message, ##__VA_ARGS__); \
-	log_console(0, "\n");
+	log_console(0, "\n"); \
+}
 
 #else /* regular build */
 #define log_trace(message, ...)
@@ -86,19 +96,25 @@ void log_console(i32 text_attribute, const char *message, ...)
 #endif /* end of debug build check */
 
 #define log_info(message, ...) \
+{ \
 	log_console(LOG_GREEN, "[INFO]:  "); \
 	log_console(LOG_WHITE, message, ##__VA_ARGS__); \
-	log_console(0, "\n");
+	log_console(0, "\n"); \
+}
 
 #define log_warn(message, ...) \
+{ \
 	log_console(LOG_GREEN | LOG_RED, "[WARN]:  "); \
 	log_console(LOG_WHITE, message, ##__VA_ARGS__); \
-	log_console(0, "\n");
+	log_console(0, "\n"); \
+}
 
 #define log_error(message, ...) \
+{ \
 	log_console(LOG_RED, "[ERROR]: "); \
 	log_console(LOG_WHITE, message, ##__VA_ARGS__); \
-	log_console(0, "\n");
+	log_console(0, "\n"); \
+}
 
 
 /* string utils */
@@ -339,4 +355,21 @@ u64 get_file_size(const char *filename)
 
 	u64 file_size = (u64)file_size_union.QuadPart;
 	return(file_size);
+}
+
+/* utility function that combines usual steps of getting a file's contents into a buffer 
+ * 1) get the file's size
+ * 2) create a buffer based on the file's size
+ * 3) read the file contents into that buffer
+ *
+ * the resulting buffer is null terminated, so "size" is really the string length,
+ * not exactly the buffer size
+ */
+char *get_file_contents(arena *memory, const char *filepath, u64 *size)
+{
+	*size = get_file_size(filepath);
+	char *file_contents = push_array(memory, char, *size + 1);
+	assert(read_file_into_buffer(filepath, file_contents, *size));
+	file_contents[*size] = '\0'; 
+	return(file_contents);
 }

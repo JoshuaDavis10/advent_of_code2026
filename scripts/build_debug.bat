@@ -4,7 +4,7 @@ SET code_directory=code
 SET include_directory=include
 SET program_name=%1
 
-mkdir %binary_directory%
+if not exist %binary_directory% mkdir %binary_directory%
 
 REM compiler and flags. CRT linked, ASAN used, and debug info generated
 SET cc=clang-cl

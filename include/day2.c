@@ -20,11 +20,3 @@ u32 get_color_index(char color)
 		default: { assert(0); } break;
 	}
 }
-
-char *get_file_contents(arena *memory, u64 *size)
-{
-	*size = get_file_size(input_filepath);
-	char *file_contents = push_array(memory, char, *size);
-	assert(read_file_into_buffer(input_filepath, file_contents, *size));
-	return(file_contents);
-}

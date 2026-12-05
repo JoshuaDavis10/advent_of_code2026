@@ -1,6 +1,5 @@
 /* include/day2.c, all the stuff day 2 part 1 and day 2 part 2 have in common:
  * - get_color_index()
- * - get_file_contents()
  * - input_filepath
  * - #include <common.c>
  */
@@ -11,7 +10,7 @@ i32 aoc_main(i32 argc, char **argv, arena *main_arena)
 {
 
 	u64 filesize;
-	char *file_contents = get_file_contents(main_arena, &filesize);
+	char *file_contents = get_file_contents(main_arena, input_filepath, &filesize);
 
 	u64 instruction = 0;
 	u64 distance = 0;
