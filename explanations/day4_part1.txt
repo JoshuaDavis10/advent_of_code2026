@@ -1,0 +1,111 @@
+/* Day 4, Part 1:
+ *
+ * Algorithm:
+ *
+ * Step 1: Determine the position of the first character in the barcode that isn't a '?'
+ *
+ * e.g. ??bg?v??
+ * The first character is 'b', and it's position is 2 (0 indexed).
+ * If no non-? character is found, then trivially a single-instruction stream will match the barcode
+ * because the barcode is all ?'s.
+ *
+ * Step 2: Try an instruction stream for all possible instruction stream sizes. 
+ *
+ *	a) Increment instruction stream size (initially 1), 
+ *	   if instruction stream size > the barcode length, then our instruction stream 
+ *	   has to be the literal barcode data.
+ *
+ *  b) Make an instruction stream for the selected instruction stream length. 
+ *     1st, determine where the "first character" from Step 1 has to go in this
+ *     instruction stream. The answer is <first character's position> % <instruction stream length>.
+ *     This is because, as we repeat the instruction stream, we have to make sure the "first character"
+ *     actually lines up with the original position it was in
+ *
+ *
+ *     e.g. ??bg?v??
+ *     'b' is the first character, and it's position is 2. If for example, we were trying
+ *     an instruction stream length of 1,
+ *
+ *     2 % 1 -> 0, so 'b' would go at index 0 in the instruction stream. The resulting instruction
+ *     stream would be: "b"
+ *
+ *       X
+ *     ??bg?v??
+ *     bbb
+ *
+ *     If we were doing an instruction stream of length 2,
+ *
+ *     2 % 2 -> 0, so again 'b' would go at index 0 in the instruction stream. The resulting instruction
+ *     stream would be 'b' followed by whatever came immediately after the first non-? character in the
+ *     original barcode: in our example that would be 'g'
+ *     Stream: "bg"
+ *
+ *       XX
+ *     ??bg?v??
+ *     bgbg
+ *
+ *     If we were doing an instruction stream of length 3,
+ *
+ *     2 % 3 -> 2, so 'b' goes at index 2. Since 'b' is our first non-? character, we need to stick
+ *     '?'s before it in our instruction stream:
+ *     Stream: "??b"
+ *
+ *       X
+ *     ??bg?v??
+ *     ??b
+ *
+ *     In conclusion, the process is:
+ *     - determine the position in the instruction stream that the "first non-? character" from step 1 should go
+ *       (position of that character % instruction stream length) and put the first non-? character there
+ *     - insert ?'s in all of the instruction stream slots before that position
+ *     - all remaining instruction stream slots should be filled with whatever came immediately after
+ *       the first non-? character in the original barcode, whether that's a '?' or an actual character
+ *
+ *     Example:
+ *
+ *     ??bg?v??
+ *
+ *     Stream Size | Stream | Check
+ *     -----------------------------
+ *     1           | b      |    X <- mismatch 'b' and 'g'
+ *                 |        | ??bg?v?? 
+ *                 |        | bbbb
+ *     -----------------------------
+ *     2           | bg     |      X <- mismatch 'g' and 'v'
+ *                 |        | ??bg?v?? 
+ *                 |        | bgbgbg
+ *     -----------------------------
+ *     3           | ??b    |      X <- mismatch 'b' and 'v'
+ *                 |        | ??bg?v?? 
+ *                 |        | ??b??b??
+ *     -----------------------------
+ *     4           | ??bg   | CORRECT
+ *                 |        | ??bg?v?? 
+ *                 |        | ??bg??bg
+ *
+ *	   So, 4 instructions are needed, and we add 4 to our total, in this example.
+ *
+ *  c) Try the instruction stream that was made in part B above
+ *
+ *     The important thing here is that if there is a '?' in the instruction stream
+ *     and it gets matched against a real character in the barcode, then you HAVE
+ *     to insert that real character into the instruction stream where the '?' was.
+ *
+ *     For example, the barcode ovoyvy would not match with the instruction stream "?v?"
+ *
+ *
+ *     XXX <- first "window"
+ *	   ovoyvy
+ *     ?v??v? <- original stream
+ *     ovoovo <- this HAS to be the stream after checking first window
+ *		  XXX <- second "window"
+ *
+ *     The idea is that the '?' can be whatever the barcode needs it to be.
+ *     So in the first window, the barcode needs both ?'s in the stream to become o's
+ *     So then we have the stream: "ovo"
+ *     But then we see in the second window, that there's y's where the o's were in the first
+ *     window, so there's a mismatch, and therefore this instruction stream will not work.
+ *
+ * Step 3: Profit
+ * 
+ */

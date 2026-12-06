@@ -2,6 +2,10 @@
 
 Code and build scripts for Advent of Code 2026 solutions. 
 
+## Algorithms
+
+I will dump some likely poor explanations of my solutions into the `explanations/` directory. I am not guaranteeing that there will be one for each day. Sometimes, I complete a solution and then feel that it is very unclear what the code is doing. This is because the code implements an algorithm that is not explicitly explained in the source code. The `explanations/` files will attempt to bridge that gap. Code is much easier to understand when you know what it does BEFORE you start reading it. So, before reading a solution for a particular day/part, try reading it's `explanations/` file first if it has one. That way you already know the algorithm that the code is implementing before you ever look at the code, and it will make your code reading experience less confusing. Hopefully...
+
 ## Requirements
 
 ### Dependencies
