@@ -1,3 +1,5 @@
+/* NOTE(josh): all the code that day3_part1.c and day3_part2.c both use is in this file. */
+
 /* sets up aoc_main as entry point, and provides all the functions that call windows stuff */
 #include <common.c>
 

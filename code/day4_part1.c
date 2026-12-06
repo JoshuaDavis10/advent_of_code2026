@@ -1,70 +1,9 @@
-/* sets up aoc main as entry point, and provides all the functions that call windows stuff */
-#include <common.c>
-
-#define input_filepath "data/day4.txt"
-
-typedef struct {
-	u64 length;
-	char *data;
-} barcode;
-
-/* Step 2b */
-char *make_instructions(arena *memory, u64 first_char_pos, barcode bar, u64 instructions_count)
-{
-	char *instructions = push_array(memory, char, instructions_count + 1);
-	u64 c = 0;
-	/* fill everything before first char with '?' */
-	for( ; c < first_char_pos % instructions_count; c++)
-		/* '?' is a wildcard and try_instructions() will sub in chars for '?' as chars match up with the '?' slots */
-		instructions[c] = '?'; 
-
-	instructions[first_char_pos % instructions_count] = bar.data[first_char_pos];
-	c++;
-
-	/* everything after "first char" should just be exactly what immediately follows it in 
-	 * the actual barcode */
-	for( ; c < instructions_count; c++) 
-		instructions[c] = bar.data[first_char_pos + c - (first_char_pos % instructions_count)];
-
-	instructions[instructions_count] = '\0'; /* null terminate, for trace logging */
-	log_trace("%s - made instructions: '%s'\tparameters - first_char_pos: %llu, bar.data: %s, instructions_count: %llu",
-		      __FUNCTION__, instructions, first_char_pos, bar.data, instructions_count);
-
-	return(instructions);
-}
-
-/* Step 2c */
-b32 try_instructions(char *instructions, u64 instructions_count, barcode bar)
-{
-	u64 offset = 0;
-	while(1) {
-		u64 inst = 0;
-		for( ; inst < instructions_count; inst++) {
-			if(inst + offset >= bar.length) /* sliding the instruction stream may go off edge of barcode */
-				break;
-			if(bar.data[inst + offset] == '?') { } /* do nothing, this counts as a match cuz anything can go in a '?' */ 
-			if(instructions[inst] == '?' && bar.data[inst + offset] != '?') {
-				/* this counts as a match, but now the instruction in this slot HAS to match the corresponding barcode character */
-				instructions[inst] = bar.data[inst + offset]; 
-			}
-			if(instructions[inst] != '?' && bar.data[inst + offset] != '?') {
-				/* mismatch between instruction stream and barcode, so the stream failed */
-				if(instructions[inst] != bar.data[inst + offset]) {
-					log_trace("mismatched chars: '%c' (instructions[%llu]) and '%c' (bar.data[%llu])", 
-						      instructions[inst], inst, bar.data[inst + offset], inst + offset);
-					log_trace("%s - instruction stream: '%s' failed against barcode: '%s'", __FUNCTION__, instructions, bar.data);
-					return(false);
-				}
-			}
-		}
-		offset += instructions_count;
-		if(offset > bar.length)
-			break;
-	}
-	
-	log_trace("%s - instruction stream: '%s' succeeded against barcode: '%s'", __FUNCTION__, instructions, bar.data);
-	return(true);
-}
+/* include/day4.c, all the stuff day 4 part 1 and day 4 part 2 have in common:
+ * - barcode struct
+ * - make_instructions()
+ * - try_instructions()
+ */
+#include <day4.c>
 
 /* entry point, called by either main() or mainCRTStartup() in include/common.c */
 i32 aoc_main(i32 argc, char **argv, arena *main_arena)
@@ -103,15 +42,14 @@ i32 aoc_main(i32 argc, char **argv, arena *main_arena)
 	u64 total_instructions = 0;
 	for( ; bidx < total_barcodes; bidx++) {
 		barcode b = barcodes[bidx];
+		char *instructions = push_array(main_arena, char, b.length + 1);
 		u64 instructions_count = 1;
-		char *instructions = push_array(main_arena, char, 1);
 
 		/* Step 1 */
 		/* find first char in the barcode that isn't a '?' */
 		u64 c = 0;
 		for( ; c < b.length; c++) {
 			if(b.data[c] != '?') {
-				instructions[0] = b.data[c]; 
 				break;
 			}
 		}
@@ -126,17 +64,13 @@ i32 aoc_main(i32 argc, char **argv, arena *main_arena)
 		/* Step 2 */
 		/* try an instruction stream of each possible length */
 		while(instructions_count < b.length) {
-			/* pop the instructions from the last loop iteration,
-			 * so that make_instructions() can push onto the arena */
-			pop_array(main_arena, char, instructions_count); 
 
 			/* Step 2b */
-			char *instructions = make_instructions(main_arena, c, b, instructions_count);
+			make_instructions(instructions, c, b, instructions_count);
 
 			/* Step 2c */
 			if(try_instructions(instructions, instructions_count, b)) {
 				total_instructions += instructions_count;
-				pop_array(main_arena, char, instructions_count + 1); /* pop the instructions off the arena */
 				break; /* stop trying instruction streams, we found the right one */
 			}
 			instructions_count++;
@@ -149,6 +83,8 @@ i32 aoc_main(i32 argc, char **argv, arena *main_arena)
 		if(instructions_count == b.length) {
 			total_instructions += b.length;
 		}
+
+		pop_array(main_arena, char, b.length + 1);
 	}
 		
 	log_info("Solution: %llu", total_instructions);
