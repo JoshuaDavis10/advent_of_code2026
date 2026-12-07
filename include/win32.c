@@ -200,6 +200,7 @@ void *arena_push(arena *a, u64 size, b32 zero_initialize)
 	a->used_bytes += size;
 	if(a->used_bytes >= a->committed_bytes) { /* commit more bytes */
 		if(a->committed_bytes * 2 <= a->reserved_bytes) {
+			log_debug("Resizing arena... (%llu used, %llu committed)", a->used_bytes, a->committed_bytes);
 			void *commit_address = VirtualAlloc((void *)a + a->committed_bytes, a->committed_bytes, MEM_COMMIT, PAGE_READWRITE);
 			assert(commit_address == ((void *)a + a->committed_bytes));
 			a->committed_bytes = 2 * a->committed_bytes;
@@ -372,4 +373,50 @@ char *get_file_contents(arena *memory, const char *filepath, u64 *size)
 	assert(read_file_into_buffer(filepath, file_contents, *size));
 	file_contents[*size] = '\0'; 
 	return(file_contents);
+}
+
+/* tokenizer */
+typedef struct {
+	u64 length;
+	char *data;
+} token;
+
+token *tokenize(arena *memory, char *stream, u64 size, u64 *token_count)
+{
+	/* initially push a token count equal to the filesize, and
+	 * we'll pop unused tokens slots off the arena before exiting */
+	*token_count = 0;
+	token *tokens = push_array(memory, token, size);
+
+	b32 whitespace = false;
+	u64 token_length = 0;
+	while(*stream) {
+		switch(*stream)
+		{
+			case '\n':
+			case '\r':
+			case ' ':
+			case '\t':
+			{
+				if(whitespace) { /* do nothing */ } 
+				else {
+					whitespace = true;
+					*stream = 0; /* null terminate current token */
+					tokens[*token_count].length = token_length;
+					tokens[*token_count].data   = stream - token_length;
+					(*token_count)++;
+					token_length = 0;
+				}
+			} break;
+			default:
+			{
+				whitespace = false;
+				token_length++;
+			} break;
+		}
+		stream++;
+	}
+
+	pop_array(memory, token, size - *token_count);
+	return(tokens);
 }
