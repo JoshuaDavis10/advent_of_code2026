@@ -229,6 +229,12 @@ void arena_pop(arena *a, u64 size)
 	a->used_bytes -= size;
 }
 
+/* returns the address of the tip of the arena */
+void *arena_get_end(arena *a)
+{
+	return((void *)a + a->used_bytes);
+}
+
 #define push_array(arena, type, count) (type *)arena_push((arena), sizeof(type) * (count), 0)
 #define push_array_zero(arena, type, count) (type *)arena_push((arena), sizeof(type) * (count), 1)
 #define pop_array(arena, type, count) arena_pop((arena), sizeof(type) * (count))
