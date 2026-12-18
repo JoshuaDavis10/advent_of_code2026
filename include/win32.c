@@ -184,11 +184,9 @@ arena *arena_create(u64 reservation_size)
 	a->used_bytes = sizeof(arena);
 	a->committed_bytes = 64 * 1024;
 	a->reserved_bytes = ARENA_DEFAULT_RESERVATION_SIZE;
-	/* XXX: that work? */
 	return(a);
 }
 
-/* XXX(josh): I have no idea if this arena works, we will see */
 void arena_release(arena *a)
 {
 	u64 size = a->reserved_bytes;
